@@ -31,3 +31,4 @@ jobs:
             edk2-gunyah/edk2-gunyah.vars.fd
           retention-days: 7
           if-no-files-found: error
+# registered from dsh
