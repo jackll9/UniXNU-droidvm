@@ -67,11 +67,16 @@ jobs:
           bison --version | head -1
           which python3.12 || true
 
-      - name: 克隆 UniXNU 与设备仓库
+      - name: 克隆 UniXNU 与设备仓库（钉在 2026-10-31 已验证的 commit）
         run: |
           set -e
-          git clone --recurse-submodules -b wip/droidvm https://github.com/Droid-VM/UniXNU
+          # 2026-10-31 09:35 那次成功构建用的版本组合；上游此后漂移，新版与本脚本的
+          # archives/链接流程不兼容（bootstrap pass 缺 native_* 驱动符号）
+          git clone -b wip/droidvm https://github.com/Droid-VM/UniXNU
+          git -C UniXNU checkout -f cce1f89ee2052bcf53f2b6be90b053a73cc08837
+          git -C UniXNU submodule update --init --recursive --depth 1
           git clone -b wip/hackintosh https://github.com/Droid-VM/UniXNU-droidvm
+          git -C UniXNU-droidvm checkout -f 0b73c2ac5666428c94d070eafb3908db29ce071a
           # 上游子模块 pin 漂移: UniXNU 钉的 ArmSmmu4K@1811b6d1 是 7 字段旧 Arena API,
           # 而 Adreno740 驱动 (NativeAdrenoSmmuMemory.cpp) 已用 8 字段新 API
           # (mapping+capacity_pages); 升级到与新 API 配套的 commit (host 模拟编译必需)
